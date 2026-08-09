@@ -584,13 +584,17 @@ const CURRENCIES = [
 
 
 app.get('/', (req, res) => {
+  res.append('Access-Control-Allow-Origin', ['*']);
+
   for (let c of CURRENCIES) {
     if(c.abbreviation == req.query.code) {
-      res.append('Access-Control-Allow-Origin', ['*']);
       res.json({ "symbol": c.symbol })
-      break
+      return
     }
   }
+
+  // no match found - always send a response so the request doesn't hang
+  res.status(404).json({ "error": `No currency found for code '${req.query.code}'` })
 })
 
 app.listen(PORT, HOST, () => {
